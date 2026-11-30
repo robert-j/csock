@@ -68,8 +68,8 @@ procedure AssertMsg(Condition: Boolean; const Msg: String);
 { Asserts that the range contains only zeros. }
 procedure AssertMemZero(const Data; Len: Word);
 
-{ Asserts that the range contains only Cs. }
-procedure AssertMem(const Data; Len: Word; C: Char);
+{ Asserts that every byte of the range equals Value. }
+procedure AssertMem(const Data; Len: Word; Value: Byte);
 
 { Asserts that @Condition is true. Does not terminate current test proc. }
 procedure SoftAssert(Condition: Boolean);
@@ -1000,15 +1000,15 @@ end;
  *)
 procedure AssertMemZero(const Data; Len: Word);
 begin
-  AssertImpl(FindFirstNotOf(Data, Len, #0) = Len, '', GetCallerAddr);
+  AssertImpl(SpanMem(Data, Len, 0) = Len, '', GetCallerAddr);
 end;
 
 (*
  *
  *)
-procedure AssertMem(const Data; Len: Word; C: Char);
+procedure AssertMem(const Data; Len: Word; Value: Byte);
 begin
-  AssertImpl(FindFirstNotOf(Data, Len, C) = Len, '', GetCallerAddr);
+  AssertImpl(SpanMem(Data, Len, Value) = Len, '', GetCallerAddr);
 end;
 
 {#endregion}

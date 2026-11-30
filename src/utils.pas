@@ -70,7 +70,7 @@ function StrIMatchPattern(const Source, Pattern: String): Boolean;
 
 {#region Routines on generic memory}
 
-function FindFirstNotOf(const Data; DataLen: Word; C: Char): Word;
+function SpanMem(const Data; Len: Word; Value: Byte): Word;
 
 {#endregion}
 
@@ -526,24 +526,23 @@ end;
 {#region Misc string routines}
 
 (*
- * Returns the index of the first character in @Data NOT equal to @C.
- *
- * Returns @DataLen if @Data consists only of @C.
+ * Like strspn(3) for a single byte: returns the length of the leading
+ * run of @Value in @Data, i.e. the index of the first byte NOT equal
+ * to @Value, or @Len if all bytes are.
  *)
-function FindFirstNotOf(const Data; DataLen: Word; C: Char): Word;
-var
-  A: TCharArray absolute Data;
-  I: Word;
-begin
-  FindFirstNotOf := DataLen;
-  if DataLen = 0 then exit;
-
-  for I := 0 to DataLen - 1 do
-    if A[I] <> C then
-    begin
-      FindFirstNotOf := I;
-      break;
-    end;
+function SpanMem(const Data; Len: Word; Value: Byte): Word; assembler;
+asm
+  cld
+  les   di, Data
+  mov   al, Value
+  mov   cx, Len
+  jcxz  @out            { repe would leave stale flags }
+  repe  scasb
+  je    @out            { all equal: cx = 0 }
+  inc   cx              { don't count the mismatch }
+@out:
+  mov   ax, Len
+  sub   ax, cx          { Len - left = index }
 end;
 
 {#endregion}
